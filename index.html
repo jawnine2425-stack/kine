@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURELIUM ACADEMY | The VIP Prison & Testing Ground</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=Prompt:wght@100;300;400;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #020203;
+            --bg-card: rgba(10, 10, 12, 0.85);
+            --gold: #dfb743;
+            --gold-bright: #fff3b3;
+            --gold-glow: rgba(223, 183, 67, 0.35);
+            --red-alert: #ff3838;
+            --red-glow: rgba(255, 56, 56, 0.4);
+            --text-main: #f5f5f7;
+            --text-muted: #8e8e93;
+            --border-gold: rgba(223, 183, 67, 0.2);
+            --font-display: 'Cinzel', serif;
+            --font-fancy: 'Cinzel Decorative', serif;
+            --font-sans: 'Prompt', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+
+        /* --- Global Reset & Scrollbar --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(223, 183, 67, 0.08), transparent 60%),
+                radial-gradient(circle at 85% 40%, rgba(255, 40, 40, 0.04), transparent 40%),
+                radial-gradient(circle at 15% 70%, rgba(0, 162, 255, 0.03), transparent 40%);
+            background-attachment: fixed;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #030305; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold-bright); }
+
+        /* --- Scanline Dynamic Overlay --- */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 9999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* --- Header & Luxury Navigation --- */
+        header {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(2,2,3,0.98), rgba(2,2,3,0.85));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-gold);
+        }
+
+        .logo-block {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            font-family: var(--font-fancy);
+            color: var(--gold);
+            font-size: 1.8rem;
+            letter-spacing: 5px;
+            text-shadow: 0 0 15px var(--gold-glow);
+            font-weight: 700;
+        }
+
+        .logo-sub {
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-container {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid var(--gold);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--gold-bright);
+            text-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .nav-btn.active {
+            border-bottom: 1px solid var(--gold);
+            background: rgba(223, 183, 67, 0.03);
+        }
+
+        .nav-btn:hover::before {
+            opacity: 0.3;
+            transform: scale(1);
+        }
+
+        /* --- Main Framework & View Transitions --- */
+        main {
+            margin-top: 90px;
+            min-height: calc(100vh - 90px);
+            position: relative;
+        }
+
+        .view-panel {
+            display: none;
+            padding: 60px 8%;
+            opacity: 0;
+            transform: translateY(25px) scale(0.99);
+            filter: blur(8px);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .view-panel.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* --- Utilities --- */
+        .hr-luxury {
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold), transparent);
+            margin: 40px auto;
+            width: 60%;
+        }
+
+        .badge-alert {
+            background: rgba(255, 56, 56, 0.15);
+            color: var(--red-alert);
+            border: 1px solid rgba(255, 56, 56, 0.4);
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ==========================================================================
+           1. VIEW: THE GATE (HOME)
+           ========================================================================== */
+        #view-gate {
+            padding: 0;
+        }
+
+        .hero-cinema {
+            position: relative;
+            height: 60vh;
+            background: linear-gradient(to bottom, rgba(2,2,3,0.1), var(--bg-color)), 
+                        url('https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid rgba(223,183,67,0.1);
+            overflow: hidden;
+        }
+
+        .hero-cinema::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .crest-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .crest-img {
+            width: 160px; height: 160px;
+            filter: drop-shadow(0 0 30px var(--gold-glow));
+            animation: crestPulse 5s ease-in-out infinite;
+        }
+
+        @keyframes crestPulse {
+            0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 20px var(--gold-glow)); }
+            50% { transform: translateY(-12px) scale(1.03); filter: drop-shadow(0 0 40px rgba(223, 183, 67, 0.6)); }
+        }
+
+        .terminal-intro {
+            max-width: 950px;
+            margin: -50px auto 80px;
+            padding: 45px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-top: 3px solid var(--gold);
+            backdrop-filter: blur(15px);
+            position: relative;
+            z-index: 20;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .terminal-dots {
+            display: flex; gap: 8px;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-r { background: #ff5f56; }
+        .dot-y { background: #ffbd2e; }
+        .dot-g { background: #27c93f; }
+
+        .terminal-title {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .grand-headline {
+            font-family: var(--font-fancy);
+            font-size: 3.5rem;
+            text-align: center;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, var(--gold), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .typewriter-box {
+            font-family: var(--font-sans);
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: #e2e2e5;
+            text-align: center;
+            min-height: 60px;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .gate-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn-prime {
+            padding: 16px 45px;
+            background: linear-gradient(135deg, rgba(223,183,67,0.15), transparent);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: var(--font-display);
+            font-size: 1rem;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-prime:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 30px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================================================
+           2. VIEW: CENTRAL DOSSIER (PLOT LORE) - NEW PAGE
+           ========================================================================== */
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        .dossier-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dossier-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tab-trigger {
+            background: rgba(20, 20, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-left: 3px solid transparent;
+            color: var(--text-muted);
+            padding: 18px 20px;
+            text-align: left;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-trigger:hover, .tab-trigger.active {
+            color: var(--gold);
+            background: rgba(223, 183, 67, 0.05);
+            border-left-color: var(--gold);
+        }
+
+        .tab-trigger.active {
+            border-right: 1px solid transparent;
+        }
+
+        .dossier-content-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            padding: 45px;
+            min-height: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .dossier-pane {
+            display: none;
+            animation: paneFade 0.5s ease forwards;
+        }
+
+        .dossier-pane.active { display: block; }
+
+        @keyframes paneFade {
+            from { opacity: 0; transform: translateX(15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .lore-h3 {
+            font-family: var(--font-display);
+            color: var(--gold);
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(223,183,67,0.15);
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .lore-p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #d1d1d6;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        .lore-blockquote {
+            border-left: 4px solid var(--gold);
+            background: rgba(223, 183, 67, 0.03);
+            padding: 20px;
+            margin: 25px 0;
+            font-style: italic;
+            font-family: var(--font-sans);
+            color: #e5e5ea;
+        }
+
+        .lore-grid-mechanic {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .mechanic-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 20px;
+            border-top: 2px solid var(--text-muted);
+        }
+
+        .mechanic-card.danger { border-top-color: var(--red-alert); }
+        .mechanic-card.gold { border-top-color: var(--gold); }
+
+        .mechanic-card h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .mechanic-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ==========================================================================
+           3. VIEW: THE 4 SECTORS (ZONES)
+           ========================================================================== */
+        .sectors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .sector-node {
+            background: linear-gradient(145deg, rgba(16,16,20,0.95), rgba(6,6,8,0.98));
+            border: 1px solid var(--border-gold);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .sector-node::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 0;
+        }
+
+        .sec-1:hover::after { background: radial-gradient(circle at center, rgba(255, 56, 56, 0.15), transparent 70%); opacity: 1; }
+        .sec-2:hover::after { background: radial-gradient(circle at center, rgba(223, 183, 67, 0.15), transparent 70%); opacity: 1; }
+        .sec-3:hover::after { background: radial-gradient(circle at center, rgba(160, 160, 160, 0.18), transparent 70%); opacity: 1; }
+        .sec-4:hover::after { background: radial-gradient(circle at center, rgba(0, 180, 255, 0.15), transparent 70%); opacity: 1; }
+
+        .sector-node:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: var(--gold);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.7), 0 0 25px var(--gold-glow);
+        }
+
+        .sector-id {
+            font-family: var(--font-fancy);
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+            position: relative; z-index: 1;
+        }
+
+        .sector-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            position: relative; z-index: 1;
+        }
+
+        .sector-bar {
+            width: 35px; height: 1px;
+            background: var(--gold);
+            margin: 0 auto 20px;
+            transition: width 0.4s ease;
+        }
+
+        .sector-node:hover .sector-bar { width: 90px; }
+
+        .sector-meta {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.04);
+            display: inline-block;
+            margin-bottom: 20px;
+            position: relative; z-index: 1;
+        }
+
+        .sec-1 .sector-meta { color: #ff5252; border: 1px solid rgba(255,82,82,0.3); }
+        .sec-2 .sector-meta { color: #ffd740; border: 1px solid rgba(255,215,64,0.3); }
+        .sec-3 .sector-meta { color: #cfd8dc; border: 1px solid rgba(207,216,220,0.3); }
+        .sec-4 .sector-meta { color: #40c4ff; border: 1px solid rgba(64,196,255,0.3); }
+
+        .sector-desc {
+            font-size: 0.9rem;
+            color: #bcbcc2;
+            line-height: 1.7;
+            font-weight: 300;
+            position: relative; z-index: 1;
+            text-align: justify;
+        }
+
+        /* ==========================================================================
+           4. VIEW: INMATE REGISTRY (ROSTER)
+           ========================================================================== */
+        .registry-controls {
+            max-width: 1050px;
+            margin: 0 auto 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: rgba(15, 15, 20, 0.8);
+            border: 1px solid var(--border-gold);
+            padding: 12px 20px;
+            color: #fff;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .filter-cluster {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: rgba(223,183,67,0.05);
+        }
+
+        .roster-matrix {
+            max-width: 1050px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .inmate-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-top: 3px solid var(--text-muted);
+            padding: 25px;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .inmate-card.occupied {
+            border-top-color: var(--gold);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .inmate-card.vacant {
+            border-top-style: dashed;
+            opacity: 0.6;
+        }
+
+        .inmate-card.vacant::before {
+            content: '';
+            position: absolute;
+            top: 15px; right: 15px;
+            width: 6px; height: 6px;
+            background: var(--red-alert);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--red-alert);
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .card-zone-tag {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .z1-color { color: #ff5252; }
+        .z2-color { color: #ffd740; }
+        .z3-color { color: #cfd8dc; }
+        .z4-color { color: #40c4ff; }
+
+        .inmate-identity {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inmate-role {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .vacant-text {
+            font-style: italic;
+            color: #444;
+            font-weight: 300;
+        }
+
+        /* --- Footer Matrix --- */
+        .collab-footer {
+            max-width: 1050px;
+            margin: 70px auto 30px;
+            padding: 50px;
+            text-align: center;
+            background: linear-gradient(to top, rgba(223,183,67,0.03), transparent);
+            border: 1px dashed var(--border-gold);
+        }
+
+        .collab-footer h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .btn-danger-action {
+            margin-top: 25px;
+            padding: 15px 40px;
+            background: #800c0c;
+            border: 1px solid #ff3838;
+            color: #fff;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--red-glow);
+            transition: all 0.4s ease;
+        }
+
+        .btn-danger-action:hover {
+            background: #ff1e1e;
+            box-shadow: 0 0 30px var(--red-glow);
+            transform: scale(1.03);
+        }
+
+        /* --- Responsive Structural Adapters --- */
+        @media (max-width: 900px) {
+            .dossier-layout { grid-template-columns: 1fr; }
+            header { padding: 15px 25px; }
+            .grand-headline { font-size: 2.3rem; }
+            .registry-controls { flex-direction: column; align-items: stretch; }
+            .search-input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SYSTEM AUDIO CONTEXT TRIGGER INTERFACE -->
+    <header>
+        <a href="#" class="logo-block" onclick="switchView('view-gate')">
+            <span class="logo-main">AURELIUM</span>
+            <span class="logo-sub">Classification Facility</span>
+        </a>
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="switchView('view-gate', this)">The Gate</button>
+            <button class="nav-btn" onclick="switchView('view-dossier', this)">Central Dossier</button>
+            <button class="nav-btn" onclick="switchView('view-sectors', this)">The 4 Sectors</button>
+            <button class="nav-btn" onclick="switchView('view-registry', this)">Inmates (<span id="count-occupied">7</span>/20)</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==========================================================================
+           1. VIEW: THE GATE
+           ========================================================================== -->
+        <section id="view-gate" class="view-panel active">
+            <div class="hero-cinema">
+                <div class="crest-wrapper">
+                    <img class="crest-img" src="https://cdn-icons-png.flaticon.com/512/6187/6187063.png" alt="Aurelium Sovereign Crest">
+                </div>
+            </div>
+            
+            <div class="terminal-intro">
+                <div class="terminal-header">
+                    <div class="terminal-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                    <div class="terminal-title">SYS_STATUS: ACTIVE // QUANTUM_ENCRYPTION_ON</div>
+                </div>
+                <h1 class="grand-headline">AURELIUM ACADEMY</h1>
+                <div class="typewriter-box" id="dynamic-typewriter"></div>
+                
+                <div class="gate-actions">
+                    <button class="btn-prime" onclick="switchView('view-dossier')">ACCESS PLOT DOSSIER</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+           2. VIEW: CENTRAL DOSSIER (NEW DETAILED LORE PAGE)
+           ========================================================================== -->
+        <section id="view-dossier" class="view-panel">
+            <div class="section-header">
+                <h2>CENTRAL PLOT DOSSIER</h2>
+                <p>ข้อมูลโครงสร้าง สภาพแวดล้อม และกลไกจำลองสถานการณ์ของสถาบัน</p>
+            </div>
+
+            <div class="dossier-layout">
+                <!-- Inside Tabs Navigation -->
+                <div class="dossier-tabs">
+                    <button class="tab-trigger active" onclick="switchDossierTab('lore-foundation', this)">๑. ปฐมบทแห่งโอเรเลียม</button>
+                    <button class="tab-trigger" onclick="switchDossierTab('lore-jurisdiction', this)">๒. เขตอำนาจเหนือกฎหมาย</button>
+                    <button class="tab-trigger" onclick="switchDossierTab('lore-trials', this)">๓. กลไกสงครามประจำเดือน</button>
+                    <button class="tab-trigger" onclick="switchDossierTab('lore-guidelines', this)">๔. ประกาศเกณฑ์คัดสรรผู้เล่น</button>
+                </div>
+
+                <!-- Content Window -->
+                <div class="dossier-content-wrapper">
+                    
+                    <!-- Pane 1 -->
+                    <div id="lore-foundation" class="dossier-pane active">
+                        <h3 class="lore-h3">FOUNDATION MASTERPLOT: ศตวรรษแห่งการคัดสรร</h3>
+                        <p class="lore-p"><strong>AURELIUM ACADEMY</strong> ไม่ใช่สถานศึกษา แต่เป็น "กรงระบบนิเวศจำลองขนาดมหึมา" ที่ถูกสร้างขึ้นใจกลางเขตน่านน้ำสากลอันยากจะระบุพิกัด มันคือสถาบันปิดที่รวบรวมมนุษย์ในช่วงกลุ่มอายุ <strong>18 ปีขึ้นไป</strong>—วัยที่สัญชาตญาณดิบ อัตตา และศักยภาพทางปัญญาพัฒนาขึ้นจนถึงขีดสุดก่อนจะเติบโตไปเป็นผู้กุมชะตาโลก</p>
+                        <p class="lore-p">สถาบันแห่งนี้เชื่อว่า โครงสร้างสังคมภายนอกถูกขับเคลื่อนด้วยหน้ากากและความลวง ตาชั่งที่แท้จริงในการวัดคุณค่าของมนุษย์คือ <strong>"เล่ห์เหลี่ยม ความเหี้ยมโหด และการปรับตัวเพื่อเอาชีวิตรอด"</strong> นักเรียนทั้ง 4 ประเภทจาก 4 ขั้วภูมิหลังจะถูกโยนลงมาในสมรภูมิเดียวกันเพื่อทำลายอัตตา คัดแยกขยะมนุษย์ และสกัดเอาเนื้อแท้ของผู้ที่คู่ควรจะอยู่รอดเป็นยอดพีระมิด</p>
+                        <div class="lore-blockquote">
+                            "กฎหมายปกป้องคนอ่อนแอ... แต่ที่โอเรเลียม เราปกป้องเฉพาะคนที่พิสูจน์แล้วว่าตนเหนือกว่า" 
+                            <br><span style="font-size:0.8rem; color:var(--gold);">— บันทึกนิรนามจากผู้คุมกฎรุ่นที่ ๑</span>
+                        </div>
+                    </div>
+
+                    <!-- Pane 2 -->
+                    <div id="lore-jurisdiction" class="dossier-pane">
+                        <h3 class="lore-h3">ANARCHY JURISDICTION: สิทธิและอำนาจมืด</h3>
+                        <p class="lore-p">สถาบันทำงานภายใต้เอกสิทธิ์คุ้มกันสัมบูรณ์ <strong>"กฎหมายภายนอกไม่สามารถบังคับใช้ภายในเกาะนี้ได้"</strong> รัฐบาลโลกและองค์กรตำรวจสากลทำได้เพียงหันหลังกลับเมื่อก้าวเข้าสู่เขตแดนโอเรเลียม</p>
+                        <p class="lore-p">ที่นี่มีระบบโครงสร้างความปลอดภัยภายในที่เป็นเอกเทศ แต่ละตึกจะมีหอพักประจำตัวซึ่งเปรียบเสมือน <em>"เซฟโซนชั่วคราว"</em> ห้ามมีการลงมืออย่างประจักษ์สายตาภายในห้องพัก อย่างไรก็ตาม เมื่อก้าวพ้นขอบเขตประตูหอพัก... <strong>การบาดเจ็บ ล้มตาย หรือการหายสาบสูญ ถือเป็นเรื่องปกติธรรมดา</strong> และระบบจะบันทึกว่าเป็นเพียงความไร้สมรรถภาพของตัวบุคคล</p>
+                        <div class="lore-grid-mechanic">
+                            <div class="mechanic-card danger">
+                                <h4>Casualty Protocol</h4>
+                                <p>หากมีนักเรียนเสียชีวิต ระบบจัดการศพส่วนกลางจะทำความสะอาดพื้นที่ภายใน ๑๕ นาที และลบสถานะไอดีโดยไม่มีการสืบสวนทางคดี</p>
+                            </div>
+                            <div class="mechanic-card">
+                                <h4>Aurelium Credits</h4>
+                                <p>สกุลเงินเดียวที่ใช้ซื้ออาหาร อาวุธ สิทธิ์การคุ้มครอง หรือแม้แต่ความเป็นส่วนตัว ได้มาจากการชนะการประเมินผลเท่านั้น</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 3 -->
+                    <div id="lore-trials" class="dossier-pane">
+                        <h3 class="lore-h3">MONTHLY ASSESSMENT TRIALS: สงครามชิงชนชั้น</h3>
+                        <p class="lore-p">ทุกวันจันทร์แรกของต้นเดือน ระบบส่วนกลางจะบังคับรีเซ็ตสถานะและประกาศ <strong>"Grand Assessment Trial" (การแข่งขันทดสอบระบบปิด)</strong> ซึ่งนักเรียนทั้ง 4 ตึกจำเป็นต้องเข้าร่วมโดยไม่มีข้อยกเว้น</p>
+                        <p class="lore-p">รูปแบบการแข่งขันจะเปลี่ยนไปในทุกๆ เดือน ตั้งแต่เกมจิตวิทยาบีบคั้นประสาท สงครามข้อมูลสารสนเทศ นิทรรศการค้ามนุษย์จอมปลอม ไปจนถึงเทศกาลล่าหัวเสรีเพื่อจัดอันดับ คะแนนรวมจากสงครามนี้จะกำหนดโควตาอาหาร ความสะดวกสบาย และระดับการเข้าถึงคลังแสงอาวุธในเดือนถัดไป ตึกที่อยู่อันดับล่างสุดจะถูกจำกัดสิทธิ์จนแทบไม่ต่างจากทาสในเรือนจำ</p>
+                        <div class="lore-grid-mechanic">
+                            <div class="mechanic-card gold">
+                                <h4>The Victor Sector</h4>
+                                <p>ตึกที่ได้คะแนนสูงสุดจะได้รับเอกสิทธิ์ในการสั่งการระบบ และสามารถออกกฎชั่วคราวเพื่อควบคุมตึกอื่นได้เป็นเวลา ๑ สัปดาห์</p>
+                            </div>
+                            <div class="mechanic-card danger">
+                                <h4>The Bottom Purge</h4>
+                                <p>ตึกอันดับสุดท้ายจะถูกตัดกระแสไฟฟ้า พลังงาน และเปิดโอกาสให้ตึกอื่นเข้ามารุกรานพื้นที่ส่วนกลางได้ง่ายขึ้น</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 4 -->
+                    <div id="lore-guidelines" class="dossier-pane">
+                        <h3 class="lore-h3">CREATOR MANIFESTO: แนวทางการสร้างตัวละคร คอลแลป</h3>
+                        <p class="lore-p">เพื่อรักษาทิศทางและบรรยากาศอันเข้มข้นของ Aurelium Academy ขอความร่วมมือจากครีเอเตอร์ทุกท่านยึดถือแนวทางดังต่อไปนี้ในการออกแบบออริจินอลตัวละคร (OC):</p>
+                        <p class="lore-p"><strong>๑. ความสอดคล้องทางจิตวิทยา:</strong> ตัวละครทุกตัวควรมีปมเบื้องหลังหรือเป้าหมายที่ชัดเจนในการเอาชีวิตรอด ไม่ว่าจะเป็นความบ้าคลั่งที่แสดงออก (Zone I) ความกดดันใต้หน้ากากสมบูรณ์แบบ (Zone II) ความเหี้ยมโหดเชิงธุรกิจ (Zone III) หรือความแค้นชนชั้นที่ขับเคลื่อนด้วยไอคิว (Zone IV)</p>
+                        <p class="lore-p"><strong>๒. ขีดจำกัดความสามารถ:</strong> แม้ว่าพล็อตจะโหดเหี้ยมและเหนือกฎหมาย แต่ตัวละครยังคงเป็น <em>มนุษย์ปกติ (Realistic/Dark High-Tier)</em> ไม่มีความสามารถเหนือธรรมชาติหรือพลังเวทมนตร์ เน้นการหักเหลี่ยมเฉือนคมด้วยเล่ห์ เล่ห์กล อาวุธ และทักษะเฉพาะทาง</p>
+                        <div class="lore-blockquote" style="border-left-color: var(--red-alert);">
+                            *จำกัดโควตาพื้นที่การอยู่รอดอย่างเข้มงวดเพียง <strong>ตึกละ ๕ ที่นั่ง (รวมทั้งหมด ๒๐ ที่นั่ง)</strong> เท่านั้น เพื่อความสมดุลของการดำเนินเนื้อเรื่องและปฏิสัมพันธ์ภายในคอลแลป
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+           3. VIEW: THE 4 SECTORS (ZONES)
+           ========================================================================== */ -->
+        <section id="view-sectors" class="view-panel">
+            <div class="section-header">
+                <h2>THE FOUR POWERS</h2>
+                <p>โครงสร้างสถาปัตยกรรม ๔ ขั้วอำนาจหลักที่ควบคุมสมดุลแห่งโอเรเลียม</p>
+            </div>
+
+            <div class="sectors-grid">
+                
+                <!-- Sector 1 -->
+                <div class="sector-node sec-1">
+                    <div class="sector-id">ZONE I</div>
+                    <h3 class="sector-title">THE ASYLUMS</h3>
+                    <div class="sector-bar"></div>
+                    <div class="sector-meta">HAZARD INDEX: CRITICAL</div>
+                    <p class="sector-desc">
+                        กรงขังและสถานบำบัดของผู้ไร้กฎเกณฑ์ รวบรวมนักเรียนที่มีสภาวะจิตใจไม่คงเปรียบเสมือนระเบิดเวลา อาชญากรวัยรุ่นที่คดีร้ายแรงเกินกว่าโลกภายนอกจะรับมือ หรืออัจฉริยะวิปลาส พื้นที่นี้ถูกออกแบบกึ่งสถานพยาบาลและคุกความมั่นคงสูง ไร้ระเบียบ คาดเดาไม่ได้ และพร้อมทำลายล้างทุกสิ่งรวมถึงตัวเอง
+                    </p>
+                </div>
+
+                <!-- Sector 2 -->
+                <div class="sector-node sec-2">
+                    <div class="sector-id">ZONE II</div>
+                    <h3 class="sector-title">THE ELITES</h3>
+                    <div class="sector-bar"></div>
+                    <div class="sector-meta">HAZARD INDEX: HIGH</div>
+                    <p class="sector-desc">
+                        ตึกหอคอยงาช้างของทายาทผู้ดีเก่า ขั้วอำนาจทางการเมือง และกลุ่มทุนระดับโลก นักเรียนตึกนี้เพียบพร้อมด้วยมารยาทชั้นสูง วาทศิลป์ และหน้ากากคุณธรรมอันแนบเนียน ทว่าเบื้องหลังสวมใส่ฟันเฟืองกลไกเหยียบย่ำมนุษย์ด้วยอำนาจเงิน คอนเนกชัน และจิตวิทยาบงการชั้นสูง เก่งกาจในการลอบกัดอย่างสง่างาม
+                    </p>
+                </div>
+
+                <!-- Sector 3 -->
+                <div class="sector-node sec-3">
+                    <div class="sector-id">ZONE III</div>
+                    <h3 class="sector-title">THE UNDERWORLD</h3>
+                    <div class="sector-bar"></div>
+                    <div class="sector-meta">HAZARD INDEX: SEVERE</div>
+                    <p class="sector-desc">
+                        ดินแดนดิบเถื่อนของสายเลือดมาเฟีย กลุ่มอุตสาหกรรมสีเทา และเครือข่ายใต้ดิน พวกเขาถูกเลี้ยงดูมาท่ามกลางรอยเลือด ศีลธรรมไม่มีความหมายและสัจจะไม่มีอยู่จริง วัดผลลัพธ์ที่ผลประโยชน์และการขยายอิทธิพล เป็นกลุ่มคนที่ชำนาญการใช้อาวุธ กลวิธีนอกกฎหมาย และพร้อมทรยศหักหลังกันเองทันทีเมื่อหมดค่า
+                    </p>
+                </div>
+
+                <!-- Sector 4 -->
+                <div class="sector-node sec-4">
+                    <div class="sector-id">ZONE IV</div>
+                    <h3 class="sector-title">THE UNDERDOGS</h3>
+                    <div class="sector-bar"></div>
+                    <div class="sector-meta">HAZARD INDEX: ELEVATED</div>
+                    <p class="sector-desc">
+                        หมาป่าในคราบลูกแกะ ชนชั้นต่ำสุดที่เป็นนักเรียนทุนและเด็กไร้หัวนอนปลายเท้าจากครอบครัวสามัญชน แม้จะไร้เงินตราและอำนาจหนุนหลัง แต่พวกเขาสามารถสอบเข้าเข้ามาได้ด้วยระดับสติปัญญาที่เหนือมนุษย์ ซ่อนสมองอันปราดเปรื่อง ปรับตัวเก่ง และเขี้ยวเล็บคมกริบเพื่อรอวันกระชากคอพวกชนชั้นสูงลงมาสู่โคลน
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+           4. VIEW: INMATE REGISTRY (ROSTER)
+           ========================================================================== -->
+        <section id="view-registry" class="view-panel">
+            <div class="section-header">
+                <h2>INMATE REGISTRY SYSTEM</h2>
+                <p>ระบบตรวจสอบและกรองสถานะจำนวนที่นั่งแบบเรียลไทม์ (โควตากลุ่มละ ๕ ที่นั่ง)</p>
+            </div>
+
+            <!-- Controls System -->
+            <div class="registry-controls">
+                <input type="text" class="search-input" id="roster-search" placeholder="ค้นหาชื่อรหัส หรือแท็ก..." oninput="filterRoster()">
+                <div class="filter-cluster">
+                    <button class="filter-btn active" onclick="filterZone('ALL', this)">All Sectors</button>
+                    <button class="filter-btn" onclick="filterZone('ZONE I', this)">Zone I</button>
+                    <button class="filter-btn" onclick="filterZone('ZONE II', this)">Zone II</button>
+                    <button class="filter-btn" onclick="filterZone('ZONE III', this)">Zone III</button>
+                    <button class="filter-btn" onclick="filterZone('ZONE IV', this)">Zone IV</button>
+                </div>
+            </div>
+
+            <!-- Roster Matrix Grid Grid -->
+            <div class="roster-matrix" id="matrix-container">
+                
+                <!-- ZONE 1 -->
+                <div class="inmate-card occupied" data-zone="ZONE I">
+                    <div class="card-zone-tag z1-color">Zone I: Asylums</div>
+                    <div class="inmate-identity">@Kratai14</div>
+                    <div class="inmate-role">Inmate // Active</div>
+                </div>
+                <div class="inmate-card occupied" data-zone="ZONE I">
+                    <div class="card-zone-tag z1-color">Zone I: Asylums</div>
+                    <div class="inmate-identity">@Riwee</div>
+                    <div class="inmate-role">Inmate // Active</div>
+                </div>
+                <div class="inmate-card occupied" data-zone="ZONE I">
+                    <div class="card-zone-tag z1-color">Zone I: Asylums</div>
+                    <div class="inmate-identity">@Mimininy</div>
+                    <div class="inmate-role">Inmate // Pending</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE I">
+                    <div class="card-zone-tag z1-color">Zone I: Asylums</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE I">
+                    <div class="card-zone-tag z1-color">Zone I: Asylums</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+
+                <!-- ZONE 2 -->
+                <div class="inmate-card occupied" data-zone="ZONE II">
+                    <div class="card-zone-tag z2-color">Zone II: Elites</div>
+                    <div class="inmate-identity">@KIM</div>
+                    <div class="inmate-role">Inmate // Active</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE II">
+                    <div class="card-zone-tag z2-color">Zone II: Elites</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE II">
+                    <div class="card-zone-tag z2-color">Zone II: Elites</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE II">
+                    <div class="card-zone-tag z2-color">Zone II: Elites</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE II">
+                    <div class="card-zone-tag z2-color">Zone II: Elites</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+
+                <!-- ZONE 3 -->
+                <div class="inmate-card occupied" data-zone="ZONE III">
+                    <div class="card-zone-tag z3-color">Zone III: Underworld</div>
+                    <div class="inmate-identity">@Orangecake</div>
+                    <div class="inmate-role">Inmate // Active</div>
+                </div>
+                <div class="inmate-card occupied" data-zone="ZONE III">
+                    <div class="card-zone-tag z3-color">Zone III: Underworld</div>
+                    <div class="inmate-identity">@Hex_zerlick</div>
+                    <div class="inmate-role">Inmate // Active</div>
+                </div>
+                <div class="inmate-card occupied" data-zone="ZONE III">
+                    <div class="card-zone-tag z3-color">Zone III: Underworld</div>
+                    <div class="inmate-identity">@INMYHEART</div>
+                    <div class="inmate-role">Inmate // Pending</div>
+                </div>
+                <div class="inmate-card occupied" data-zone="ZONE III">
+                    <div class="card-zone-tag z3-color">Zone III: Underworld</div>
+                    <div class="inmate-identity">@masa__49</div>
+                    <div class="inmate-role">Inmate // Pending</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE III">
+                    <div class="card-zone-tag z3-color">Zone III: Underworld</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+
+                <!-- ZONE 4 -->
+                <div class="inmate-card occupied" data-zone="ZONE IV">
+                    <div class="card-zone-tag z4-color">Zone IV: Underdogs</div>
+                    <div class="inmate-identity">@Sekizar</div>
+                    <div class="inmate-role">Inmate // Active</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE IV">
+                    <div class="card-zone-tag z4-color">Zone IV: Underdogs</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE IV">
+                    <div class="card-zone-tag z4-color">Zone IV: Underdogs</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE IV">
+                    <div class="card-zone-tag z4-color">Zone IV: Underdogs</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+                <div class="inmate-card vacant" data-zone="ZONE IV">
+                    <div class="card-zone-tag z4-color">Zone IV: Underdogs</div>
+                    <div class="inmate-identity vacant-text">[ Empty Slot ]</div>
+                    <div class="inmate-role">Available</div>
+                </div>
+
+            </div>
+
+            <!-- Footer Gateway Call Action -->
+            <div class="collab-footer">
+                <h3>READY TO SUBMIT YOUR IDENTITY?</h3>
+                <p style="color: var(--text-muted); font-weight: 300; max-width: 700px; margin: 0 auto; font-size:0.95rem; line-height:1.7;">
+                    หากโปรไฟล์ออริจินอลของคุณคู่ควรและพร้อมที่จะเข้าร่วมกลไกการทดสอบสายพันธุ์ทมิฬแห่งนี้... จงก้าวข้ามผ่านประตูคัดกรองส่วนกลางเพื่อยืนยันสิทธิ์ในแอปพลิเคชันหลัก
+                </p>
+                <button class="btn-danger-action" onclick="triggerDistortionEffect()">OPEN KHUIAI COLLAB APP</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================================================
+       VANILLA JAVASCRIPT: LOGIC MATRIX
+       ========================================================================== -->
+    <script>
+        // Global variables for system state
+        let currentActiveZoneFilter = 'ALL';
+        const dynamicTypewriterTarget = document.getElementById('dynamic-typewriter');
+        
+        // Comprehensive string array for typewriter emulation
+        const introductoryLogs = [
+            "ยินดีต้อนรับสู่สถาบันโอเรเลียม... คุกวีไอพีเหนือกฎหมายความมั่นคงสูง",
+            "ที่ซึ่งคุณค่าของมนุษย์วัดด้วยหน้ากาก การหลอกลวง และกลยุทธ์ปรับตัว",
+            "คุณกำลังซ่อนสิ่งใดไว้ภายใต้รอยยิ้มจอมปลอมนั้น?",
+            "จงเลือกตึกหอพัก และเข้าสู่ระบบคัดกรองอัจฉริยะได้ ณ บัดนี้..."
+        ];
+        
+        let logIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        // Initialize Web Audio API Programmatic Synthesizer for UI Interactive Soundscapes
+        let audioCtx = null;
+        function playInterfaceBeep(frequency = 600, duration = 0.04, type = 'sine', volume = 0.08) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.type = type;
+                oscillator.frequency.value = frequency;
+                
+                gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+                // Smooth exponential decay curve
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Fail silently if browser blocks automated audio context
+            }
+        }
+
+        // View Management Engine (Smooth Single Page Application Switching)
+        function switchView(targetViewId, controlButtonElement = null) {
+            playInterfaceBeep(480, 0.06, 'triangle', 0.12);
+            
+            // Remove active status across all panels
+            const panels = document.querySelectorAll('.view-panel');
+            panels.forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // Handle control buttons highlights
+            if (controlButtonElement) {
+                const navButtons = document.querySelectorAll('.nav-container .nav-btn');
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                controlButtonElement.classList.add('active');
+            } else {
+                // Map indirect triggers back to the primary navigation buttons
+                const navButtons = document.querySelectorAll('.nav-container .nav-btn');
+                if (targetViewId === 'view-dossier') { navButtons[1].classList.add('active'); navButtons[0].classList.remove('active'); }
+                if (targetViewId === 'view-sectors') { navButtons[2].classList.add('active'); navButtons[0].classList.remove('active'); }
+                if (targetViewId === 'view-registry') { navButtons[3].classList.add('active'); navButtons[0].classList.remove('active'); }
+            }
+
+            // Target and invoke active state execution
+            const targetPanel = document.getElementById(targetViewId);
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Typewriter Simulation State Engine
+        function handleTerminalTypewriterSimulation() {
+            if (!dynamicTypewriterTarget) return;
+            
+            const currentFullText = introductoryLogs[logIndex];
+            
+            if (!isDeleting) {
+                dynamicTypewriterTarget.textContent = currentFullText.substring(0, charIndex + 1);
+                charIndex++;
+                
+                // Play micro-synthesized digital clicking sounds to emulate keyboard tracking
+                if (charIndex % 2 === 0) playInterfaceBeep(1200, 0.01, 'sine', 0.02);
+
+                if (charIndex === currentFullText.length) {
+                    isDeleting = false;
+                    // Pause on full sentence string
+                    setTimeout(() => { isDeleting = true; handleTerminalTypewriterSimulation(); }, 3500);
+                    return;
+                }
+            } else {
+                dynamicTypewriterTarget.textContent = currentFullText.substring(0, charIndex - 1);
+                charIndex--;
+                
+                if (charIndex === 0) {
+                    isDeleting = false;
+                    logIndex = (logIndex + 1) % introductoryLogs.length; // Rotate loop indices
+                    setTimeout(() => { handleTerminalTypewriterSimulation(); }, 600);
+                    return;
+                }
+            }
+            
+            // Variable structural speeds for humanized pacing feel
+            let calculatedSpeed = isDeleting ? 25 : 65;
+            setTimeout(handleTerminalTypewriterSimulation, calculatedSpeed);
+        }
+
+        // Sub-Tab Section State Switching within central Dossier
+        function switchDossierTab(paneTargetId, triggerElement) {
+            playInterfaceBeep(700, 0.03, 'sine', 0.05);
+            
+            // Resolve parent block scope container
+            const parentDossierView = document.getElementById('view-dossier');
+            const allTabsTriggers = parentDossierView.querySelectorAll('.tab-trigger');
+            const allDossierPanes = parentDossierView.querySelectorAll('.dossier-pane');
+            
+            allTabsTriggers.forEach(tab => tab.classList.remove('active'));
+            allDossierPanes.forEach(pane => pane.classList.remove('active'));
+            
+            triggerElement.classList.add('active');
+            document.getElementById(paneTargetId).classList.add('active');
+        }
+
+        // Roster Database Filtering Engine
+        function filterZone(zoneIdentifier, triggerElement) {
+            playInterfaceBeep(550, 0.05, 'square', 0.04);
+            currentActiveZoneFilter = zoneIdentifier;
+            
+            const clusterButtons = document.querySelectorAll('.filter-cluster .filter-btn');
+            clusterButtons.forEach(btn => btn.classList.remove('active'));
+            triggerElement.classList.add('active');
+            
+            filterRoster(); // Pipeline downstream text match checking logic
+        }
+
+        function filterRoster() {
+            const searchQueryValue = document.getElementById('roster-search').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.roster-matrix .inmate-card');
+            
+            cards.forEach(card => {
+                const cardZoneValue = card.getAttribute('data-zone');
+                const cardIdentityText = card.querySelector('.inmate-identity').textContent.toLowerCase();
+                
+                const matchesZone = (currentActiveZoneFilter === 'ALL' || cardZoneValue === currentActiveZoneFilter);
+                const matchesSearch = (cardIdentityText.includes(searchQueryValue) || cardZoneValue.toLowerCase().includes(searchQueryValue));
+                
+                if (matchesZone && matchesSearch) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Audio Drop System Simulation Trigger alert
+        function triggerDistortionEffect() {
+            playInterfaceBeep(180, 0.4, 'sawtooth', 0.25);
+            alert("SYSTEM WARNING: กำลังทำการเชื่อมต่อข้อมูลเอกลักษณ์ไปยังภายนอกผ่านเกตเวย์เข้ารหัสแอปพลิเคชัน Khuaia...");
+        }
+
+        // Boot-Up Execution Core Sequence
+        window.addEventListener('DOMContentLoaded', () => {
+            handleTerminalTypewriterSimulation();
+            
+            // Automatically calculate total occupied roster seats from structural data node state counts
+            const totalOccupiedSeatsCount = document.querySelectorAll('.roster-matrix .inmate-card.occupied').length;
+            const liveCounterDisplayNode = document.getElementById('count-occupied');
+            if (liveCounterDisplayNode) {
+                liveCounterDisplayNode.textContent = totalOccupiedSeatsCount;
+            }
+        });
+    </script>
+</body>
+</html>
